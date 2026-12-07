@@ -242,17 +242,18 @@ h3{font-size:20px;font-weight:700}
   var links=[].slice.call(document.querySelectorAll('[data-spy]')),
       secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
   function set(id){links.forEach(function(a){a.setAttribute('aria-current', a.getAttribute('href')==='#'+id ? 'true':'false');});}
+  function spy(){
+    var y=window.scrollY+140, cur=secs.length?secs[0].id:'';
+    secs.forEach(function(s){ if(s.getBoundingClientRect().top+window.scrollY<=y){cur=s.id;} });
+    set(cur);
+  }
   links.forEach(function(a){a.addEventListener('click',function(e){
     var t=document.querySelector(a.getAttribute('href'));
     if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});set(t.id);history.replaceState(null,'','#'+t.id);}
   });});
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(en){if(en.isIntersecting){set(en.target.id);}});
-    },{rootMargin:'-30% 0px -55% 0px'});
-    secs.forEach(function(s){io.observe(s)});
-  }
-  set(secs.length?secs[0].id:'');
+  window.addEventListener('scroll',spy,{passive:true});
+  window.addEventListener('resize',spy);
+  spy();
 })();
 </script>
 </body>
